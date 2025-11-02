@@ -8,73 +8,76 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/stretchr/testify/suite"
 )
 
-type CreateCmdSuite struct {
-	suite.Suite
-}
-
-func TestCreateCmdSuite(t *testing.T) {
-	suite.Run(t, &CreateCmdSuite{})
-}
-
-func (s *CreateCmdSuite) mustCreateTempDir() string {
+func mustCreateTempDir(t *testing.T) string {
+	t.Helper()
 	tmpDir, err := os.MkdirTemp("", "migrate_")
-
 	if err != nil {
-		s.FailNow(err.Error())
+		t.Fatal(err)
 	}
-
 	return tmpDir
 }
 
-func (s *CreateCmdSuite) mustCreateDir(dir string) {
+func mustCreateDir(t *testing.T, dir string) {
+	t.Helper()
 	if err := os.MkdirAll(dir, 0755); err != nil {
-		s.FailNow(err.Error())
+		t.Fatal(err)
 	}
 }
 
-func (s *CreateCmdSuite) mustRemoveDir(dir string) {
+func mustRemoveDir(t *testing.T, dir string) {
+	t.Helper()
 	if err := os.RemoveAll(dir); err != nil {
-		s.FailNow(err.Error())
+		t.Fatal(err)
 	}
 }
 
-func (s *CreateCmdSuite) mustWriteFile(dir, file, body string) {
+func mustWriteFile(t *testing.T, dir, file, body string) {
+	t.Helper()
 	if err := os.WriteFile(filepath.Join(dir, file), []byte(body), 0644); err != nil {
-		s.FailNow(err.Error())
+		t.Fatal(err)
 	}
 }
 
-func (s *CreateCmdSuite) mustGetwd() string {
+func mustGetwd(t *testing.T) string {
+	t.Helper()
 	cwd, err := os.Getwd()
-
 	if err != nil {
-		s.FailNow(err.Error())
+		t.Fatal(err)
 	}
-
 	return cwd
 }
 
-func (s *CreateCmdSuite) mustChdir(dir string) {
+func mustChdir(t *testing.T, dir string) {
+	t.Helper()
 	if err := os.Chdir(dir); err != nil {
-		s.FailNow(err.Error())
+		t.Fatal(err)
 	}
 }
 
-func (s *CreateCmdSuite) assertEmptyDir(dir string) bool {
+func assertEmptyDir(t *testing.T, dir string) {
+	t.Helper()
 	fis, err := os.ReadDir(dir)
-
 	if err != nil {
-		return s.Fail(err.Error())
+		t.Error(err)
+		return
 	}
-
-	return s.Empty(fis)
+	if len(fis) != 0 {
+		t.Errorf("expected empty directory, but found %d entries", len(fis))
+	}
 }
 
-func (s *CreateCmdSuite) TestNextSeqVersion() {
+func assertFileExists(t *testing.T, path string) {
+	t.Helper()
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		t.Errorf("expected file to exist: %s", path)
+	} else if err != nil {
+		t.Error(err)
+	}
+}
+
+func TestNextSeqVersion(t *testing.T) {
 	cases := []struct {
 		tid         string
 		matches     []string
@@ -103,20 +106,28 @@ func (s *CreateCmdSuite) TestNextSeqVersion() {
 	}
 
 	for _, c := range cases {
-		s.Run(c.tid, func() {
+		t.Run(c.tid, func(t *testing.T) {
 			v, err := nextSeqVersion(c.matches, c.seqDigits)
 
 			if c.expectedErr != nil {
-				s.EqualError(err, c.expectedErr.Error())
+				if err == nil {
+					t.Errorf("expected error %q, got nil", c.expectedErr.Error())
+				} else if err.Error() != c.expectedErr.Error() {
+					t.Errorf("expected error %q, got %q", c.expectedErr.Error(), err.Error())
+				}
 			} else {
-				s.NoError(err)
-				s.Equal(c.expected, v)
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if v != c.expected {
+					t.Errorf("expected %q, got %q", c.expected, v)
+				}
 			}
 		})
 	}
 }
 
-func (s *CreateCmdSuite) TestTimeVersion() {
+func TestTimeVersion(t *testing.T) {
 	ts := time.Date(2000, 12, 25, 00, 01, 02, 3456789, time.UTC)
 	tsUnixStr := strconv.FormatInt(ts.Unix(), 10)
 	tsUnixNanoStr := strconv.FormatInt(ts.UnixNano(), 10)
@@ -135,14 +146,22 @@ func (s *CreateCmdSuite) TestTimeVersion() {
 	}
 
 	for _, c := range cases {
-		s.Run(c.tid, func() {
+		t.Run(c.tid, func(t *testing.T) {
 			v, err := timeVersion(c.time, c.format)
 
 			if c.expectedErr != nil {
-				s.EqualError(err, c.expectedErr.Error())
+				if err == nil {
+					t.Errorf("expected error %q, got nil", c.expectedErr.Error())
+				} else if err.Error() != c.expectedErr.Error() {
+					t.Errorf("expected error %q, got %q", c.expectedErr.Error(), err.Error())
+				}
 			} else {
-				s.NoError(err)
-				s.Equal(c.expected, v)
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if v != c.expected {
+					t.Errorf("expected %q, got %q", c.expected, v)
+				}
 			}
 		})
 	}
@@ -152,11 +171,11 @@ func (s *CreateCmdSuite) TestTimeVersion() {
 //
 // For each test case, it creates a temp dir as "sandbox" (called `baseDir`) and
 // all path manipulations are relative to `baseDir`.
-func (s *CreateCmdSuite) TestCreateCmd() {
+func TestCreateCmd(t *testing.T) {
 	ts := time.Date(2000, 12, 25, 00, 01, 02, 3456789, time.UTC)
 	tsUnixStr := strconv.FormatInt(ts.Unix(), 10)
 	tsUnixNanoStr := strconv.FormatInt(ts.UnixNano(), 10)
-	testCwd := s.mustGetwd()
+	testCwd := mustGetwd(t)
 
 	cases := []struct {
 		tid           string
@@ -202,11 +221,11 @@ func (s *CreateCmdSuite) TestCreateCmd() {
 	}
 
 	for _, c := range cases {
-		s.Run(c.tid, func() {
-			baseDir := s.mustCreateTempDir()
+		t.Run(c.tid, func(t *testing.T) {
+			baseDir := mustCreateTempDir(t)
 
 			for _, d := range c.existingDirs {
-				s.mustCreateDir(filepath.Join(baseDir, d))
+				mustCreateDir(t, filepath.Join(baseDir, d))
 			}
 
 			cwd := baseDir
@@ -215,10 +234,10 @@ func (s *CreateCmdSuite) TestCreateCmd() {
 				cwd = filepath.Join(baseDir, c.cwd)
 			}
 
-			s.mustChdir(cwd)
+			mustChdir(t, cwd)
 
 			for _, f := range c.existingFiles {
-				s.mustWriteFile(baseDir, f, "")
+				mustWriteFile(t, baseDir, f, "")
 			}
 
 			dir := c.dir
@@ -234,21 +253,27 @@ func (s *CreateCmdSuite) TestCreateCmd() {
 			err := createCmd(dir, c.startTime, c.format, c.name, c.ext, c.seq, c.seqDigits, false)
 
 			if c.expectedErr != nil {
-				s.EqualError(err, c.expectedErr.Error())
+				if err == nil {
+					t.Errorf("expected error %q, got nil", c.expectedErr.Error())
+				} else if err.Error() != c.expectedErr.Error() {
+					t.Errorf("expected error %q, got %q", c.expectedErr.Error(), err.Error())
+				}
 			} else {
-				s.NoError(err)
-			}
-
-			if len(c.expectedFiles) == 0 {
-				s.assertEmptyDir(baseDir)
-			} else {
-				for _, f := range c.expectedFiles {
-					s.FileExists(filepath.Join(baseDir, f))
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
 				}
 			}
 
-			s.mustChdir(testCwd)
-			s.mustRemoveDir(baseDir)
+			if len(c.expectedFiles) == 0 {
+				assertEmptyDir(t, baseDir)
+			} else {
+				for _, f := range c.expectedFiles {
+					assertFileExists(t, filepath.Join(baseDir, f))
+				}
+			}
+
+			mustChdir(t, testCwd)
+			mustRemoveDir(t, baseDir)
 		})
 	}
 }
