@@ -10,9 +10,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/golang-migrate/migrate/v4"
-	"github.com/golang-migrate/migrate/v4/database"
-	"github.com/golang-migrate/migrate/v4/source"
+	"go.cluttr.dev/migrate"
+	"go.cluttr.dev/migrate/database"
+	"go.cluttr.dev/migrate/source"
 )
 
 const (

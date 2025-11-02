@@ -6,9 +6,9 @@ import (
 	"embed"
 	"log"
 
-	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database/postgres"
-	"github.com/golang-migrate/migrate/v4/source/iofs"
+	"go.cluttr.dev/migrate"
+	_ "go.cluttr.dev/migrate/database/stub"
+	"go.cluttr.dev/migrate/source/iofs"
 )
 
 //go:embed testdata/migrations/*.sql

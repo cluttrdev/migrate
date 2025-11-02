@@ -8,7 +8,7 @@ import (
 )
 
 import (
-	"github.com/golang-migrate/migrate/v4"
+	"go.cluttr.dev/migrate"
 )
 
 // TestMigrate runs integration-tests between the Migrate layer and database implementations.

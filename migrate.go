@@ -13,9 +13,9 @@ import (
 
 	"github.com/hashicorp/go-multierror"
 
-	"github.com/golang-migrate/migrate/v4/database"
-	iurl "github.com/golang-migrate/migrate/v4/internal/url"
-	"github.com/golang-migrate/migrate/v4/source"
+	"go.cluttr.dev/migrate/database"
+	iurl "go.cluttr.dev/migrate/internal/url"
+	"go.cluttr.dev/migrate/source"
 )
 
 // DefaultPrefetchMigrations sets the number of migrations to pre-read

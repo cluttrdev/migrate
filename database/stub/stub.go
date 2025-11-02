@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"sync/atomic"
 
-	"github.com/golang-migrate/migrate/v4/database"
+	"go.cluttr.dev/migrate/database"
 )
 
 func init() {

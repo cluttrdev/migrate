@@ -3,8 +3,8 @@ package stub
 import (
 	"testing"
 
-	"github.com/golang-migrate/migrate/v4/source"
-	st "github.com/golang-migrate/migrate/v4/source/testing"
+	"go.cluttr.dev/migrate/source"
+	st "go.cluttr.dev/migrate/source/testing"
 )
 
 func Test(t *testing.T) {

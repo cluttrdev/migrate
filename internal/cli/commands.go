@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database/stub" // TODO remove again
-	_ "github.com/golang-migrate/migrate/v4/source/file"
+	"go.cluttr.dev/migrate"
+	_ "go.cluttr.dev/migrate/database/stub" // TODO remove again
+	_ "go.cluttr.dev/migrate/source/file"
 )
 
 var (

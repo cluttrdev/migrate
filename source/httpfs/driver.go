@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/golang-migrate/migrate/v4/source"
+	"go.cluttr.dev/migrate/source"
 )
 
 // driver is a migration source driver for reading migrations from

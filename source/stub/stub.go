@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/golang-migrate/migrate/v4/source"
+	"go.cluttr.dev/migrate/source"
 )
 
 func init() {

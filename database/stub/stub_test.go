@@ -1,12 +1,12 @@
 package stub
 
 import (
-	"github.com/golang-migrate/migrate/v4"
-	"github.com/golang-migrate/migrate/v4/source"
-	"github.com/golang-migrate/migrate/v4/source/stub"
+	"go.cluttr.dev/migrate"
+	"go.cluttr.dev/migrate/source"
+	"go.cluttr.dev/migrate/source/stub"
 	"testing"
 
-	dt "github.com/golang-migrate/migrate/v4/database/testing"
+	dt "go.cluttr.dev/migrate/database/testing"
 )
 
 func Test(t *testing.T) {

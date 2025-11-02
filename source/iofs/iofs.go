@@ -10,7 +10,7 @@ import (
 	"path"
 	"strconv"
 
-	"github.com/golang-migrate/migrate/v4/source"
+	"go.cluttr.dev/migrate/source"
 )
 
 type driver struct {

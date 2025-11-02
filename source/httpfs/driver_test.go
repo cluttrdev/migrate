@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/golang-migrate/migrate/v4/source/httpfs"
-	st "github.com/golang-migrate/migrate/v4/source/testing"
+	"go.cluttr.dev/migrate/source/httpfs"
+	st "go.cluttr.dev/migrate/source/testing"
 )
 
 func TestNewOK(t *testing.T) {

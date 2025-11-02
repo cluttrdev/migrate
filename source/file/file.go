@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/golang-migrate/migrate/v4/source"
-	"github.com/golang-migrate/migrate/v4/source/iofs"
+	"go.cluttr.dev/migrate/source"
+	"go.cluttr.dev/migrate/source/iofs"
 )
 
 func init() {
