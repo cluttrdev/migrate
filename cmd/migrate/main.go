@@ -1,6 +1,6 @@
 package main
 
-import "go.cluttr.dev/migrate/internal/cli"
+import "go.cluttr.dev/migrate/cli"
 
 func main() {
 	cli.Main(Version)
